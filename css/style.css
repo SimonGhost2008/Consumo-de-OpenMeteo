@@ -1,0 +1,274 @@
+/* ============================================================
+   CLIMA CIELO - HOJA DE ESTILOS (tema claro)
+   Todos los colores están en variables al inicio, así que para
+   cambiar el diseño solo hay que tocar :root y body.night-mode.
+   ============================================================ */
+
+/* ---------- 1. Colores (modo día) ---------- */
+:root {
+  --bg: #eaf4ff;
+  --panel: #ffffff;
+  --panel-soft: #f1f7ff;
+  --input-bg: #f6faff;
+  --text: #12263f;
+  --muted: #566b85;
+  --line: #d2e1f2;
+  --accent: #1e88e5;
+  --accent-dark: #1565c0;
+  --accent-text: #0b5cad;
+  --accent-soft: #e1f0fd;
+  --sun: #ffb300;
+  --notice: #b58900;
+  --warning: #d97a00;
+  --danger: #d63031;
+  --shadow: 0 6px 22px #1e5ea61f;
+  --topbar-bg: #ffffffdb;
+  --shade: linear-gradient(180deg, #eaf4ffd9, #eaf4ffb8 45%, #eaf4ffe6);
+}
+
+/* ---------- Colores (modo noche, azul oscuro suave) ---------- */
+body.night-mode {
+  --bg: #0f1b2d;
+  --panel: #172a45;
+  --panel-soft: #1e3556;
+  --input-bg: #112036;
+  --text: #eaf2fc;
+  --muted: #aebfd5;
+  --line: #2f4a70;
+  --accent: #4aa3f5;
+  --accent-dark: #2d86d8;
+  --accent-text: #9bcdff;
+  --accent-soft: #1f3a5e;
+  --sun: #ffca3a;
+  --notice: #ffd666;
+  --warning: #ffa94d;
+  --danger: #ff6b6b;
+  --shadow: 0 6px 22px #00000040;
+  --topbar-bg: #112036e0;
+  --shade: linear-gradient(180deg, #0f1b2dcc, #0f1b2da8 45%, #0f1b2de6);
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  transition: background .4s, color .4s;
+}
+button, input, select { font: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- 3. Fondo de video ---------- */
+.weather-background {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .8s ease; pointer-events: none;
+}
+.weather-background.is-visible { opacity: 1; }
+/* Velo claro encima del video para que los textos se lean bien. */
+.background-shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: var(--shade); }
+.topbar, .shell { position: relative; z-index: 3; }
+
+/* ---------- 4. Cabecera ---------- */
+.topbar {
+  height: 78px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 max(calc((100vw - 1160px) / 2), 24px);
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 800; letter-spacing: 2px; }
+.brand b { color: var(--accent); }
+.brand small { display: block; color: var(--muted); font-size: 8px; letter-spacing: 2px; margin-top: 4px; }
+.brand .logo-sun { width: 40px; flex: 0 0 40px; }
+.logo-sun { display: block; height: auto; }
+.top-actions { display: flex; align-items: center; gap: 16px; }
+.live-dot { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); }
+.live-dot:before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; margin: 0 8px 1px 0; box-shadow: 0 0 8px #2ecc71; }
+
+/* ---------- 5. Botones ---------- */
+.icon-button, .secondary-button, .text-button {
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  padding: 10px 13px; font-size: 10px; font-weight: 600; letter-spacing: 1px; cursor: pointer; border-radius: 6px;
+  transition: border-color .2s, background .2s;
+}
+.icon-button:hover, .secondary-button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.icon-button[aria-pressed=true], .secondary-button[aria-pressed=true] { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+.secondary-button { white-space: nowrap; }
+.primary-button {
+  background: var(--accent); border: 1px solid var(--accent); color: #fff;
+  padding: 0 24px; font-weight: 800; font-size: 10px; letter-spacing: 1.3px; cursor: pointer; border-radius: 6px;
+}
+.primary-button:hover { background: var(--accent-dark); }
+.primary-button:disabled { opacity: .55; cursor: wait; }
+.primary-button span { font-size: 17px; margin-left: 10px; }
+.text-button { border: 0; background: none; padding: 4px; color: var(--accent-text); font-size: 9px; }
+
+/* ---------- 6. Estructura y portada ---------- */
+.shell { width: min(1160px, calc(100% - 40px)); margin: auto; }
+.hero { display: flex; justify-content: space-between; align-items: center; padding: 54px 0 40px; min-height: 280px; }
+.eyebrow { color: var(--accent-text); font-size: 10px; letter-spacing: 2.2px; font-weight: 700; }
+.hero h1 { font: 800 clamp(42px, 7vw, 76px)/.94 'Barlow Condensed', Impact, sans-serif; letter-spacing: 1px; margin: 18px 0; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.intro { max-width: 560px; color: var(--muted); line-height: 1.7; font-size: 14px; }
+
+/* Sol de la portada: gira despacio. */
+.hero-eye {
+  width: 205px; height: 205px; position: relative; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--panel); box-shadow: var(--shadow);
+}
+.hero-eye:after { content: ''; position: absolute; inset: -10px; border: 1px dashed var(--accent); border-radius: 50%; opacity: .45; animation: spin 50s linear infinite; }
+.hero-eye .logo-sun { width: 125px; animation: spin 24s linear infinite; filter: drop-shadow(0 0 14px #ffb30066); }
+.hero-eye span { position: absolute; bottom: -30px; text-align: center; color: var(--muted); font-size: 9px; line-height: 1.5; letter-spacing: 3px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 7. Paneles y búsqueda ---------- */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.search-panel { padding: 20px 22px; margin-bottom: 36px; }
+.search-panel label { display: block; font-size: 9px; color: var(--accent-text); font-weight: 700; letter-spacing: 1.7px; margin-bottom: 10px; }
+.search-row { display: flex; gap: 10px; }
+.input-wrap { display: flex; align-items: center; gap: 10px; flex: 1; background: var(--input-bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 14px; }
+.input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input-wrap span { color: var(--accent); font-size: 20px; }
+.input-wrap input { width: 100%; background: transparent; border: 0; outline: 0; color: var(--text); padding: 14px 0; }
+.input-wrap input::placeholder { color: var(--muted); }
+.status { font-size: 12px; color: var(--muted); margin: 12px 0 0; min-height: 14px; }
+.status.error { color: var(--danger); font-weight: 600; }
+.city-picker { display: flex; align-items: end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.city-picker label { width: 100%; margin: 0; }
+.city-picker select { flex: 1; min-width: 200px; background: var(--input-bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+
+/* ---------- 8. Informe del clima ---------- */
+.section-heading { display: flex; justify-content: space-between; align-items: center; margin: 0 0 18px; }
+.section-heading h2 { font: 700 30px 'Barlow Condensed', Impact, sans-serif; letter-spacing: .5px; margin: 4px 0; }
+.muted { color: var(--muted); font-size: 12px; }
+.unit-switch { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+.unit-switch button { background: transparent; border: 0; border-radius: 4px; color: var(--muted); padding: 7px 13px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.unit-switch button.selected { background: var(--accent); color: #fff; }
+
+.dashboard-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+.current-card, .metrics-card { padding: 22px; }
+.card-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
+.red-mark { color: var(--accent); font-weight: 800; }
+.current-main { display: flex; align-items: center; justify-content: space-between; padding: 25px 4px; }
+.weather-description { font-size: 14px; color: var(--muted); }
+.temperature { display: flex; align-items: flex-start; gap: 5px; }
+.temperature strong { font: 700 76px/.95 'Barlow Condensed', Impact, sans-serif; }
+.temperature span { font-size: 17px; color: var(--accent); padding-top: 7px; }
+.weather-art { font-size: 85px; color: var(--sun); min-width: 110px; text-align: center; }
+.sun-times { border-top: 1px solid var(--line); padding-top: 17px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sun-times span, .metric span { display: block; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: 1.3px; }
+.sun-times b { display: block; margin-top: 7px; font-size: 14px; }
+.metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
+.metric { padding: 17px 0; border-bottom: 1px solid var(--line); }
+.metric b { display: block; font: 600 24px 'Barlow Condensed', Impact, sans-serif; margin: 5px 0; }
+.metric small { color: var(--muted); font-size: 10px; }
+
+/* ---------- 9. Alertas ---------- */
+.alert-panel { display: flex; align-items: center; gap: 18px; padding: 18px 22px; margin: 16px 0; border-left: 4px solid var(--line); transition: border-color .3s; }
+.alert-symbol { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-size: 25px; color: var(--accent); background: var(--accent-soft); }
+.alert-copy { flex: 1; }
+.alert-copy .eyebrow { margin: 0 0 5px; }
+.alert-copy h2 { font: 700 22px 'Barlow Condensed', Impact, sans-serif; margin: 0 0 4px; }
+.alert-copy p:last-child { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+.alert-level { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+.alert-panel[data-level=notice] { border-left-color: var(--notice); }
+.alert-panel[data-level=notice] .alert-symbol, .alert-panel[data-level=notice] .alert-level { color: var(--notice); border-color: var(--notice); }
+.alert-panel[data-level=warning] { border-left-color: var(--warning); }
+.alert-panel[data-level=warning] .alert-symbol, .alert-panel[data-level=warning] .alert-level { color: var(--warning); border-color: var(--warning); }
+.alert-panel[data-level=danger] { border-left-color: var(--danger); }
+.alert-panel[data-level=danger] .alert-symbol { color: var(--danger); border-color: var(--danger); animation: alertPulse 1.2s ease-in-out infinite; }
+.alert-panel[data-level=danger] .alert-level { color: var(--danger); border-color: var(--danger); }
+@keyframes alertPulse { 50% { box-shadow: 0 0 20px #d6303166; transform: scale(1.06); } }
+
+/* ---------- 10. Pronósticos ---------- */
+.forecast-panel { padding: 22px; margin-top: 16px; }
+.compact { margin-bottom: 20px; }
+.tag { font-size: 8px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); border-radius: 4px; padding: 7px 9px; letter-spacing: 1px; }
+.hourly-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.hour-card, .day-card { background: var(--panel-soft); border: 1px solid var(--line); border-radius: 8px; text-align: center; min-width: 0; }
+.hour-card { padding: 13px 8px; }
+.hour-card.now { border-color: var(--accent); background: var(--accent-soft); }
+.hour-card time { font-size: 10px; font-weight: 600; color: var(--muted); }
+.hour-icon { font-size: 24px; color: var(--accent); margin: 12px 0; }
+.hour-temp { font: 600 23px 'Barlow Condensed', Impact, sans-serif; }
+.hour-rain { display: block; color: var(--muted); font-size: 10px; margin-top: 8px; }
+.daily-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.day-card { padding: 13px 8px; }
+.day-card b { display: block; font-size: 11px; }
+.day-card .hour-icon { margin: 9px 0; }
+.day-card small { color: var(--muted); font-size: 10px; }
+.day-temps { font: 600 19px 'Barlow Condensed', Impact, sans-serif; margin-top: 7px; }
+
+/* ---------- 11. Historial, consejo y pie ---------- */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.bottom-grid > .panel { padding: 20px; }
+.history-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.history-list li { border-top: 1px solid var(--line); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.history-list button { background: none; border: 0; color: var(--accent-text); font-weight: 700; cursor: pointer; }
+.advice-card p { font-size: 13px; line-height: 1.7; color: var(--text); min-height: 42px; }
+.advice-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+footer { display: flex; align-items: center; gap: 12px; padding: 38px 0 26px; color: var(--text); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+footer .logo-sun { width: 26px; }
+footer small { color: var(--muted); font-weight: 400; letter-spacing: 0; font-size: 10px; margin-left: auto; }
+footer small + small { margin-left: 0; }
+
+/* ---------- 12. Celulares ---------- */
+@media (max-width: 760px) {
+  .topbar { padding: 0 18px; height: 70px; }
+  .live-dot { display: none; }
+  .shell { width: min(100% - 28px, 600px); }
+  .hero { padding: 40px 0 34px; min-height: 220px; }
+  .hero-eye { width: 125px; height: 125px; flex-shrink: 0; margin-left: 10px; }
+  .hero-eye .logo-sun { width: 78px; }
+  .hero-eye span { font-size: 7px; }
+  .hero h1 { font-size: 52px; }
+  .dashboard-grid, .bottom-grid { grid-template-columns: 1fr; }
+  .hourly-list { grid-template-columns: repeat(4, 1fr); }
+  .daily-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .day-card { padding: 10px 3px; }
+  .day-card b { font-size: 9px; }
+  .day-card .hour-icon { font-size: 19px; }
+  .day-temps { font-size: 16px; }
+  .section-heading h2 { font-size: 26px; }
+  .alert-panel { align-items: flex-start; gap: 12px; }
+  .alert-level { margin-left: auto; }
+  .advice-actions { flex-direction: column; align-items: stretch; }
+  footer { flex-wrap: wrap; }
+  footer small { margin-left: 0; width: 100%; }
+}
+@media (max-width: 480px) {
+  .brand { font-size: 12px; }
+  .brand .logo-sun { width: 32px; flex-basis: 32px; }
+  .brand small { font-size: 6px; }
+  .icon-button { font-size: 8px; padding: 8px; }
+  .top-actions { gap: 6px; }
+  .hero-eye { display: none; }
+  .hero h1 { font-size: 56px; }
+  .search-panel { padding: 16px; }
+  .search-row { flex-wrap: wrap; }
+  .input-wrap { flex-basis: 100%; }
+  .primary-button { flex: 1; padding: 13px; }
+  .secondary-button { padding: 10px; }
+  .current-card, .metrics-card, .forecast-panel { padding: 16px; }
+  .temperature strong { font-size: 66px; }
+  .weather-art { font-size: 65px; min-width: 75px; }
+  .sun-times b { font-size: 12px; }
+  .hourly-list { grid-template-columns: repeat(3, 1fr); }
+  .daily-list { gap: 4px; }
+  .day-card { padding: 9px 2px; }
+  .tag { display: none; }
+  .alert-symbol { width: 38px; height: 38px; flex-basis: 38px; font-size: 20px; }
+  .alert-panel { padding: 15px; }
+}
+
+/* ---------- 13. Accesibilidad: sin movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+  .weather-background { display: none; }
+}

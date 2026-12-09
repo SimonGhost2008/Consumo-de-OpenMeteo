@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eaf4ff"><meta name="description" content="Clima Cielo: clima actual y pronóstico de las próximas 12 horas, con datos de Open-Meteo.">
+  <title>Clima Cielo | Pronóstico del tiempo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='26' fill='%23ffc83d' stroke='%23ff9f1c' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+  <!-- Este archivo contiene todos los estilos visuales del proyecto. -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Sol dibujado una sola vez; se reutiliza con <use>. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="sun" viewBox="0 0 200 200"><defs><radialGradient id="sunGradient"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient></defs><g stroke="#ffb300" stroke-width="10" stroke-linecap="round"><line x1="100" y1="14" x2="100" y2="36" transform="rotate(0 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(45 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(90 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(135 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(180 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(225 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(270 100 100)"/><line x1="100" y1="14" x2="100" y2="36" transform="rotate(315 100 100)"/></g><circle cx="100" cy="100" r="50" fill="url(#sunGradient)" stroke="#ff9f1c" stroke-width="4"/></symbol>
+  </svg>
+
+
+  <!-- Video de fondo animado: se reproduce siempre, silenciado y en bucle. -->
+  <video id="weatherBackground" class="weather-background is-visible" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="assets/videos/lluvia.mp4" type="video/mp4">
+  </video>
+
+  <!-- Capa suave para mantener legibles los textos sobre el video. -->
+  <div class="background-shade" aria-hidden="true"></div>
+
+  <!-- Encabezado: identidad del proyecto y controles principales. -->
+
+  <header class="topbar">
+
+    <a class="brand" href="#inicio"><svg class="logo-sun" viewBox="0 0 200 200" role="img" aria-label="Sol"><use href="#sun"/></svg><span>CLIMA <b>CIELO</b><small>PRONÓSTICO EN TIEMPO REAL</small></span></a>
+    <div class="top-actions"><span class="live-dot">EN LÍNEA</span><button id="nightToggle" class="icon-button" type="button" aria-pressed="false">☾ MODO NOCHE</button><button id="voiceToggle" class="icon-button" type="button" aria-pressed="false" title="Activar o desactivar la voz">◖)) VOZ: OFF</button></div>
+  </header>
+
+
+  <!-- Contenido principal: búsqueda, clima actual, pronósticos e historial. -->
+
+  <main id="inicio" class="shell">
+
+    <!-- Presentación del proyecto y sol animado. -->
+    <section class="hero">
+      <div><p class="eyebrow">☀ CENTRO METEOROLÓGICO</p><h1>EL CLIMA,<br><em>BAJO TU CONTROL.</em></h1><p class="intro">Consulta las condiciones actuales y lo que viene en las próximas horas. Información clara y al instante.</p></div>
+      <div class="hero-eye"><svg class="logo-sun" viewBox="0 0 200 200" role="img" aria-label="Sol"><use href="#sun"/></svg><span>CLIMA<br>CIELO</span></div>
+    </section>
+    <!-- Formulario para buscar una ciudad o usar la ubicación del dispositivo. -->
+    <section class="search-panel panel" aria-label="Buscar ciudad">
+      <form id="searchForm"><label for="cityInput">BUSCAR CIUDAD</label><div class="search-row"><div class="input-wrap"><span>⌖</span><input id="cityInput" type="search" value="Dosquebradas" placeholder="Escribe una ciudad..." autocomplete="off" minlength="2" required></div><button id="searchButton" class="primary-button" type="submit">CONSULTAR <span>↗</span></button><button id="geoButton" class="secondary-button" type="button" title="Usar mi ubicación">◎</button></div></form>
+      <div id="cityPickerWrap" class="city-picker" hidden><label for="cityPicker">ELIGE LA CIUDAD CORRECTA</label><select id="cityPicker"></select><button id="chooseCityButton" class="secondary-button" type="button">USAR ESTA CIUDAD</button></div>
+      <p id="statusMessage" class="status" role="status" aria-live="polite">Preparando la página...</p>
+    </section>
+    
+    <!-- Esta sección se muestra cuando la API devuelve información meteorológica. -->
+    <section id="weatherContent" hidden>
+
+      <div class="section-heading"><div><p class="eyebrow">☀ INFORME EN TIEMPO REAL</p><h2 id="cityName">Dosquebradas, Colombia</h2><p id="localDate" class="muted">Hora local</p></div><div class="unit-switch" aria-label="Unidad de temperatura"><button id="celsiusButton" class="selected" type="button">°C</button><button id="fahrenheitButton" type="button">°F</button></div></div>
+     
+      <!-- Paneles con la condición actual y las mediciones del ambiente. -->
+
+      <div class="dashboard-grid">
+        <article class="panel current-card"><div class="card-top"><span>CONDICIÓN ACTUAL</span><span class="live-dot">EN VIVO</span></div><div class="current-main"><div><p id="weatherDescription" class="weather-description">Cargando...</p><div class="temperature"><strong id="temperature">--°</strong><span id="temperatureUnit">C</span></div><p id="feelsLike" class="muted">Sensación térmica: --</p></div><div id="weatherArt" class="weather-art" aria-hidden="true">◉</div></div><div class="sun-times"><div><span>AMANECER</span><b id="sunrise">--:--</b></div><div><span>ATARDECER</span><b id="sunset">--:--</b></div><div><span>ÍNDICE UV</span><b id="uvIndex">--</b></div></div></article>
+        <article class="panel metrics-card"><div class="card-top"><span>LECTURAS DEL ENTORNO</span><span class="red-mark">///</span></div><div class="metrics-grid">
+          <div class="metric"><span>HUMEDAD</span><b id="humidity">--%</b><small>Humedad relativa</small></div><div class="metric"><span>VIENTO</span><b id="wind">-- km/h</b><small id="windDirection">Dirección --</small></div><div class="metric"><span>PROB. LLUVIA</span><b id="rainChance">--%</b><small>Probabilidad próxima hora</small></div><div class="metric"><span>PRESIÓN</span><b id="pressure">-- hPa</b><small>Presión atmosférica</small></div><div class="metric"><span>NUBOSIDAD</span><b id="cloudCover">--%</b><small>Cobertura del cielo</small></div><div class="metric"><span>VISIBILIDAD</span><b id="visibility">-- km</b><small>Distancia estimada</small></div>
+        </div></article>
+      </div>
+
+      <!-- Alertas orientativas: avisan sobre tormentas, lluvia, viento y radiación UV. -->
+      <section id="alertPanel" class="panel alert-panel" data-level="calm"><div class="alert-symbol" id="alertSymbol">◈</div><div class="alert-copy"><p class="eyebrow">☂ ALERTAS DEL CLIMA</p><h2 id="alertTitle">Sin alertas meteorológicas</h2><p id="alertText">Por ahora no hay avisos para tu zona.</p></div><span id="alertLevel" class="alert-level">NORMAL</span></section>
+      <!-- Pronóstico de las próximas 12 horas, requisito principal de la actividad. -->
+      <section class="panel forecast-panel"><div class="section-heading compact"><div><p class="eyebrow">◷ HORA POR HORA</p><h2>Próximas 12 horas</h2><p class="muted">Pronóstico hora por hora · hora local</p></div><span class="tag">PRÓXIMAS 12 H</span></div><div id="hourlyForecast" class="hourly-list"></div></section>
+      <!-- Resumen del pronóstico para los próximos cinco días. -->
+      <section class="panel forecast-panel"><div class="section-heading compact"><div><p class="eyebrow">◷ VISIÓN GENERAL</p><h2>Próximos 5 días</h2><p class="muted">Resumen complementario</p></div></div><div id="dailyForecast" class="daily-list"></div></section>
+      <!-- Historial guardado en el navegador y herramientas de voz/sonido. -->
+
+      <div class="bottom-grid"><section class="panel"><div class="card-top"><span>ÚLTIMAS BÚSQUEDAS</span><button id="clearHistoryButton" class="text-button" type="button">BORRAR</button></div><ul id="historyList" class="history-list"><li class="muted">Aún no hay búsquedas.</li></ul></section><section class="panel advice-card"><div class="card-top"><span>CONSEJO DEL DÍA</span><span class="red-mark">✦</span></div><p id="weatherAdvice">Analizando las condiciones...</p><div class="advice-actions"><button id="speakReportButton" class="secondary-button" type="button">▶ ESCUCHAR REPORTE</button><button id="soundFxButton" class="secondary-button" type="button" aria-pressed="false">♫ EFECTOS: OFF</button></div></section></div>
+    </section>
+
+  </main>
+
+  <!-- Créditos y nota sobre la fuente de los datos. -->
+  <footer class="shell"><svg class="logo-sun" viewBox="0 0 200 200" role="img" aria-label="Sol"><use href="#sun"/></svg><span>CLIMA CIELO</span><small>Datos meteorológicos: Open-Meteo · Proyecto académico</small><small>La información puede variar según la actualización del proveedor.</small></footer>
+
+  <noscript>Clima Cielo necesita JavaScript para consultar el clima.</noscript>
+
+  <!-- Punto de entrada: main.js importa los demás módulos con import/export.
+       Los módulos ES no cargan si la página se abre con doble clic (file://), así que en ese
+       caso se usa js/app.bundle.js, que es el mismo código empaquetado en un solo archivo. -->
+  <script>
+    (function () {
+      var script = document.createElement('script');
+      if (location.protocol === 'file:') {
+        script.src = 'js/app.bundle.js';
+      } else {
+        script.type = 'module';
+        script.src = 'js/main.js';
+      }
+      document.body.appendChild(script);
+    })();
+  </script>
+</body></html>
